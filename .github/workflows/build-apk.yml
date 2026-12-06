@@ -27,41 +27,28 @@ jobs:
             zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev \
             build-essential libltdl-dev python3-venv
 
-      - name: Install Buildozer and Cython
+      - name: Install Buildozer and pin pip 24.3.1 globally
         run: |
-          python -m pip install --upgrade "pip==24.3.1" "setuptools<75" wheel
+          python -m pip install --upgrade "pip==24.3.1" "setuptools<75" wheel virtualenv
           python -m pip install buildozer cython==0.29.36
+          mkdir -p /tmp/pip_wheels
+          python -m pip download "pip==24.3.1" "setuptools<75" wheel -d /tmp/pip_wheels
 
-      - name: Cache Buildozer build artifacts
+      - name: Cache Buildozer SDK/NDK downloads
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.buildozer
-            repo-root/.buildozer
-          key: buildozer-v6-pip2431-${{ runner.os }}-${{ hashFiles('repo-root/buildozer.spec') }}
-
-      - name: Repair pip inside any existing p4a venvs
-        run: |
-          python -m pip install --upgrade "pip==24.3.1" "setuptools<75" wheel
-          for py in .buildozer/**/venv/bin/python "$HOME/.buildozer"/**/venv/bin/python; do
-            if [ -x "$py" ]; then
-              echo "Repairing pip in $py"
-              "$py" -m pip install --force-reinstall "pip==24.3.1" "setuptools<75" wheel || true
-            fi
-          done
+          path: ~/.buildozer
+          key: buildozer-sdk-v8-${{ runner.os }}-${{ hashFiles('repo-root/buildozer.spec') }}
 
       - name: Build Android debug APK
+        env:
+          PIP_NO_INDEX: "0"
+          PIP_FIND_LINKS: "/tmp/pip_wheels"
+          VIRTUALENV_PIP: "24.3.1"
+          VIRTUALENV_EXTRA_SEARCH_DIR: "/tmp/pip_wheels"
         run: |
-          buildozer android debug || {
-            echo "p4a venv hit pip error; reinstalling pip==24.3.1 inside venvs and retrying..."
-            for py in .buildozer/**/venv/bin/python "$HOME/.buildozer"/**/venv/bin/python; do
-              if [ -x "$py" ]; then
-                echo "Repairing pip in $py"
-                "$py" -m pip install --force-reinstall "pip==24.3.1" "setuptools<75" wheel || true
-              fi
-            done
-            buildozer android debug
-          }
+          rm -rf .buildozer
+          buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
