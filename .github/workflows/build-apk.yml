@@ -38,7 +38,21 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-sdk-v8-${{ runner.os }}-${{ hashFiles('repo-root/buildozer.spec') }}
+          key: buildozer-sdk-v9-${{ runner.os }}-${{ hashFiles('repo-root/buildozer.spec') }}
+
+      - name: Pre-install Android SDK build-tools 34.0.0
+        run: |
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools"
+          if [ ! -d "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools/latest" ]; then
+            curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdlinetools.zip
+            unzip -q /tmp/cmdlinetools.zip -d /tmp/cmdlinetools_extracted
+            mv /tmp/cmdlinetools_extracted/cmdline-tools "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools/latest"
+          fi
+          yes | "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" --licenses || true
+          yes | "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" \
+            "platform-tools" \
+            "platforms;android-33" \
+            "build-tools;34.0.0"
 
       - name: Build Android debug APK
         env:
