@@ -20,6 +20,12 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install system dependencies for Buildozer
         run: |
           sudo apt-get update
@@ -28,7 +34,7 @@ jobs:
             zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev \
             build-essential libltdl-dev python3-venv
 
-      - name: Pin pip 24.3.1 globally via constraints and pip.conf
+      - name: Install Buildozer and pin pip 24.3.1 globally
         run: |
           cat <<'EOF' > /tmp/pip-constraints.txt
           pip==24.3.1
@@ -52,7 +58,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-sdk-v11-${{ runner.os }}-${{ hashFiles('repo-root/buildozer.spec') }}
+          key: buildozer-sdk-v12-${{ runner.os }}-${{ hashFiles('repo-root/buildozer.spec') }}
 
       - name: Set up Android SDK and build-tools 34.0.0
         run: |
@@ -77,6 +83,7 @@ jobs:
 
       - name: Build Android debug APK
         env:
+          JAVA_HOME: "/usr/lib/jvm/temurin-17-jdk-amd64"
           ANDROID_SDK_ROOT: "/home/runner/.buildozer/android/platform/android-sdk"
           ANDROID_HOME: "/home/runner/.buildozer/android/platform/android-sdk"
           PIP_CONSTRAINT: "/tmp/pip-constraints.txt"
@@ -84,7 +91,7 @@ jobs:
           VIRTUALENV_PIP: "24.3.1"
           VIRTUALENV_EXTRA_SEARCH_DIR: "/tmp/pip_wheels"
         run: |
-          rm -rf .buildozer
+          rm -rf .buildozer "$HOME/.gradle/caches"
           yes | buildozer -v android debug
 
       - name: Upload APK artifact
