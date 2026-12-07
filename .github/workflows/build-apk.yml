@@ -28,18 +28,31 @@ jobs:
             zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev \
             build-essential libltdl-dev python3-venv
 
-      - name: Install Buildozer and pin pip 24.3.1 globally
+      - name: Pin pip 24.3.1 globally via constraints and pip.conf
         run: |
-          python -m pip install --upgrade "pip==24.3.1" "setuptools<75" wheel virtualenv
-          python -m pip install buildozer cython==0.29.36
-          mkdir -p /tmp/pip_wheels
+          cat <<'EOF' > /tmp/pip-constraints.txt
+          pip==24.3.1
+          setuptools<75
+          wheel
+          EOF
+
+          mkdir -p "$HOME/.config/pip" /tmp/pip_wheels
+          cat <<'EOF' > "$HOME/.config/pip/pip.conf"
+          [global]
+          constraint = /tmp/pip-constraints.txt
+          find-links = /tmp/pip_wheels
+          EOF
+
+          export PIP_CONSTRAINT=/tmp/pip-constraints.txt
+          python -m pip install --upgrade --force-reinstall "pip==24.3.1" "setuptools<75" wheel virtualenv
           python -m pip download "pip==24.3.1" "setuptools<75" wheel -d /tmp/pip_wheels
+          python -m pip install buildozer cython==0.29.36
 
       - name: Cache Buildozer SDK/NDK downloads
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-sdk-v10-${{ runner.os }}-${{ hashFiles('repo-root/buildozer.spec') }}
+          key: buildozer-sdk-v11-${{ runner.os }}-${{ hashFiles('repo-root/buildozer.spec') }}
 
       - name: Set up Android SDK and build-tools 34.0.0
         run: |
@@ -66,7 +79,7 @@ jobs:
         env:
           ANDROID_SDK_ROOT: "/home/runner/.buildozer/android/platform/android-sdk"
           ANDROID_HOME: "/home/runner/.buildozer/android/platform/android-sdk"
-          PIP_NO_INDEX: "0"
+          PIP_CONSTRAINT: "/tmp/pip-constraints.txt"
           PIP_FIND_LINKS: "/tmp/pip_wheels"
           VIRTUALENV_PIP: "24.3.1"
           VIRTUALENV_EXTRA_SEARCH_DIR: "/tmp/pip_wheels"
