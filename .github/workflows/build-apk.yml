@@ -97,5 +97,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: testpopup-debug-apk
+          name: toolsbag-debug-apk
           path: repo-root/bin/*.apk
