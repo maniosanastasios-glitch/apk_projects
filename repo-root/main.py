@@ -5,8 +5,15 @@ from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.popup import Popup
 
+from project.permissions_helper import request_storage_access
 
-class TestPopupApp(App):
+
+class ToolsBagApp(App):
+    title = "Tools Bag"
+
+    def on_start(self):
+        request_storage_access()
+
     def build(self):
         root = AnchorLayout(anchor_x="center", anchor_y="center")
 
@@ -40,4 +47,4 @@ class TestPopupApp(App):
 
 
 if __name__ == "__main__":
-    TestPopupApp().run()
+    ToolsBagApp().run()
