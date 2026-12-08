@@ -1,7 +1,7 @@
 [app]
-title = TestPopup
-package.name = testpopup
-package.domain = org.example
+title = Tools Bag
+package.name = toolsbag
+package.domain = org.tamasteda
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 version = 0.1
@@ -11,7 +11,9 @@ fullscreen = 0
 android.api = 33
 android.minapi = 21
 android.build_tools_version = 34.0.0
+android.ndk = 25b
 android.accept_sdk_license = True
+android.permissions = READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,MANAGE_EXTERNAL_STORAGE
 
 [buildozer]
 log_level = 2
